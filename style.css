@@ -46,7 +46,7 @@ textarea{resize:vertical}
 .badge{display:inline-flex;gap:6px;align-items:center;font-size:.82rem;font-weight:700;border-radius:99px;padding:3px 10px;margin-bottom:8px}
 .s-ai_ok{border-left-color:var(--ok)} .s-ai_ok .badge{background:var(--ok-bg);color:var(--ok)}
 .s-ai_check{border-left-color:var(--warn-line);background:#fffdf5} .s-ai_check .badge{background:var(--warn-bg);color:var(--warn)}
-.s-missing{border-left-color:#7b8696;border-style:dashed;border-left-style:solid} .s-missing .badge{background:var(--miss-bg);color:var(--miss)}
+.s-missing{border-color:#e8b4b0;border-left-color:#b3261e;background:#fff1f0;border-style:dashed;border-left-style:solid} .s-missing .badge{background:#f8d7d5;color:#8c1d18}
 .s-edited,.s-confirmed{border-left-color:var(--edit)} .s-edited .badge,.s-confirmed .badge{background:var(--edit-bg);color:var(--edit)}
 .s-na{border-left-color:#c3cad4;opacity:.85} .s-na .badge{background:var(--miss-bg);color:var(--miss)}
 .confirm{font:inherit;font-weight:600;font-size:.9rem;padding:8px 12px;border-radius:8px;border:1px solid var(--warn);background:#fff;color:var(--warn);cursor:pointer;min-height:40px}
