@@ -17,17 +17,21 @@ Every field carries one of four states, shown with an icon and words (never colo
 Submit stays disabled until every field is checked, and the user can skip the AI entirely ("Fill in manually").
 
 ## How the code supports that
-- `netlify/functions/draft-claim.js` calls the Gemini API. The key stays on the server as an environment variable.
-- The prompt forbids guessing and asks for a quoted piece of evidence for each answer.
-- **The model is not trusted blindly.** `sanitize()` checks the output: a quote that is not really in the user's text is removed and the field is downgraded to "Please check"; yes/no values are normalised; broken or missing JSON becomes a friendly error with a manual fallback.
+- `netlify/functions/draft-claim.js` calls the Gemini API. The API key stays on the server as an environment variable and never reaches the browser.
+- The prompt forbids guessing and asks for a quoted piece of evidence for each answer. User text is treated as data, so instructions hidden inside it are ignored.
+- The model is not trusted blindly. `sanitize()` checks the output: a quote that is not really in the user's text is removed and the field is downgraded to "Please check"; yes/no values are normalised; broken or missing JSON becomes a friendly error with a manual fallback.
+- Failures are handled in layers: if Google's servers are busy (503) the function retries, then switches to a lighter backup model; on a rate limit (429) it switches to the backup model; if everything fails the user gets a clear message and can fill in the form manually.
 - `app.js` derives each field's state from its data, and records simple session metrics (time to complete, fields accepted, flagged, edited) that can be downloaded as CSV for testing.
-- Tests: `node tests/sanitize.test.js` and `node tests/handler.test.js` (fake model, no API key needed).
+- Tests: `node tests/sanitize.test.js` and `node tests/handler.test.js` (fake model, no API key needed). They cover output checking, bad JSON, busy servers, rate limits and bad keys.
 
 ## Run and deploy
 1. Get a free key from Google AI Studio.
-2. Deploy this folder on Netlify (drag the folder in, or connect the GitHub repo).
-3. In Netlify: Site configuration > Environment variables > add `GEMINI_API_KEY`. Optional: `GEMINI_MODEL` (default `gemini-2.5-flash`; change it if Google retires that name).
-4. Redeploy. Do not put the key in any file in this folder.
+2. Put this folder in a GitHub repo and import it into Netlify ("Import from Git"). No build command is needed; `netlify.toml` sets it up.
+3. In Netlify, open "Keys and secrets" and add:
+   - `GEMINI_API_KEY`: your key (never commit it to the repo)
+   - `GEMINI_MODEL`: `gemini-flash-latest` (optional; change it if Google renames models)
+   - `GEMINI_FALLBACK_MODEL`: optional backup model (default `gemini-flash-lite-latest`)
+4. Redeploy so the new settings take effect.
 
 ## What changed when people tried it
 - Testers: 1 person in AI mode, plus my own edge-case tests (vague text, messy text, a hidden instruction, missing details), all handled correctly.
