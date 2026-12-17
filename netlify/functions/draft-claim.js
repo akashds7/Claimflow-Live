@@ -160,8 +160,15 @@ exports.handler = async (event) => {
         res = null;
       }
       if (res && res.ok) break;
-      // Do not retry when the problem is our request or quota.
-      if (res && [400, 401, 403, 429].includes(res.status)) break;
+      // Do not retry when the problem is our request or key.
+      if (res && [400, 401, 403].includes(res.status)) break;
+      // Rate limit: do not hammer the same model, jump to the backup model (it has its own limit).
+      if (res && res.status === 429) {
+        if (i >= attempts.length - 1) break;
+        console.error("Gemini rate limit on", attempts[i]);
+        i = attempts.length - 2;
+        continue;
+      }
       if (res) console.error("Gemini error", res.status, "model:", attempts[i]);
       if (i < attempts.length - 1) await new Promise((r) => setTimeout(r, 600));
     }
