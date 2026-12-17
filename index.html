@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ClaimFlow Live</title>
+<meta name="description" content="A working demo of an AI-assisted motor insurance claim that shows what the AI is sure about, what it is unsure about, and lets you take over.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <h1>ClaimFlow Live</h1>
+    <p class="sub">Tell us what happened. The AI drafts your claim, shows how sure it is, and you stay in control.</p>
+  </div>
+</header>
+
+<main class="wrap layout">
+  <section class="card" aria-labelledby="s1">
+    <h2 id="s1"><span class="step">1</span> Describe what happened</h2>
+    <label for="desc" class="visually-hidden">Describe the accident in your own words</label>
+    <textarea id="desc" rows="9" maxlength="1500" placeholder="Write it like you would tell a friend: when, where, what happened, who was involved, what was damaged."></textarea>
+    <div class="row between">
+      <button type="button" class="link" id="example">Use an example</button>
+      <span class="count" id="count" aria-live="polite">0 / 1500</span>
+    </div>
+    <div class="row">
+      <button type="button" class="btn primary" id="draft">Draft my claim with AI</button>
+      <button type="button" class="btn" id="manual">Fill in manually instead</button>
+    </div>
+    <p id="status" class="status" role="status" aria-live="polite"></p>
+    <details class="how">
+      <summary>How this works</summary>
+      <ul>
+        <li>The AI only uses your words. If you did not say something, it leaves the field empty.</li>
+        <li>Each field shows where the answer came from, quoted from your text.</li>
+        <li>Fields the AI is unsure about are marked <strong>Please check</strong>. You confirm or change them.</li>
+        <li>You can edit anything, or fill the whole form yourself at any time.</li>
+      </ul>
+    </details>
+    <p class="note">Demo only. Please do not enter real personal details.</p>
+  </section>
+
+  <section class="card" id="claim" aria-labelledby="s2" hidden>
+    <h2 id="s2"><span class="step">2</span> Check your claim</h2>
+    <div class="progress" aria-live="polite">
+      <div class="bar" aria-hidden="true"><span id="barfill"></span></div>
+      <p id="progtext"></p>
+    </div>
+    <form id="form" novalidate></form>
+    <div class="submitrow">
+      <label class="tester">Tester ID (optional)
+        <input type="text" id="tester" maxlength="30" autocomplete="off">
+      </label>
+      <button type="button" class="btn primary" id="submit" disabled>Submit claim</button>
+    </div>
+    <p id="submithelp" class="note"></p>
+  </section>
+
+  <section class="card" id="done" aria-labelledby="s3" hidden>
+    <h2 id="s3">Claim submitted (demo)</h2>
+    <p>Nothing was sent anywhere. Here is what happened in this session:</p>
+    <dl id="summary" class="summary"></dl>
+    <div class="row">
+      <button type="button" class="btn primary" id="csv">Download session notes (CSV)</button>
+      <button type="button" class="btn" id="again">Start again</button>
+    </div>
+  </section>
+</main>
+
+<footer class="wrap foot">Designed and built by Akash Dharmaraj. Part of the ClaimFlow case study.</footer>
+<script src="app.js"></script>
+</body>
+</html>
