@@ -30,12 +30,13 @@ Submit stays disabled until every field is checked, and the user can skip the AI
 4. Redeploy. Do not put the key in any file in this folder.
 
 ## What changed when people tried it
-_To be filled in after testing (add real numbers only):_
-- Testers: 
-- Average time, AI mode vs manual mode: 
-- Fields flagged "Please check" that testers confirmed as right / changed: 
-- Where testers hesitated: 
-- Change I made because of it (before and after): 
+- Testers: 1 person in AI mode, plus my own edge-case tests (vague text, messy text, a hidden instruction, missing details), all handled correctly.
+- Result: 70 seconds to complete. The AI filled 10 of 11 fields; the tester accepted 8 unchanged, confirmed the 2 flagged "Please check" fields as right, and filled the 1 field the AI left empty.
+- Hesitation: none observed.
+- Trust: the tester said he trusted the answers but wanted to check them once before submitting.
+- Feedback: the "Not mentioned" fields should stand out more, with a mild red background.
+- Change I made: "Not mentioned" fields now have a soft red background and red edge, still with an icon and words so colour is not the only signal.
+- Limit: one tester is too few to draw conclusions. This is early evidence, not a result.
 
 ## Limits (honest)
 Demo only. Small test group, no real personal data, one language model, one claim type.
