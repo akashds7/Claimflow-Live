@@ -123,35 +123,69 @@ exports.handler = async (event) => {
   if (!apiKey) return json(500, { error: "The drafting service is not set up yet." });
   const model = process.env.GEMINI_MODEL || "gemini-2.5-flash";
 
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 20000);
+  // Google's servers are sometimes busy (503). Retry once, then try a lighter backup model.
+  const fallback = process.env.GEMINI_FALLBACK_MODEL || "gemini-flash-lite-latest";
+  const attempts = [model, model, fallback];
+  const payload = JSON.stringify({
+    contents: [{ parts: [{ text: buildPrompt(description, today) }] }],
+    generationConfig: { responseMimeType: "application/json", temperature: 0 },
+  });
+
+  async function callModel(name) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 8000);
+    try {
+      return await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(name)}:generateContent`,
+        {
+          method: "POST",
+          signal: controller.signal,
+          headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
+          body: payload,
+        }
+      );
+    } finally {
+      clearTimeout(timer);
+    }
+  }
 
   try {
-    const res = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,
-      {
-        method: "POST",
-        signal: controller.signal,
-        headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
-        body: JSON.stringify({
-          contents: [{ parts: [{ text: buildPrompt(description, today) }] }],
-          generationConfig: { responseMimeType: "application/json", temperature: 0 },
-        }),
+    let res = null;
+    let lastError = null;
+    for (let i = 0; i < attempts.length; i++) {
+      try {
+        res = await callModel(attempts[i]);
+      } catch (err) {
+        lastError = err;
+        res = null;
       }
-    );
+      if (res && res.ok) break;
+      // Do not retry when the problem is our request or quota.
+      if (res && [400, 401, 403, 429].includes(res.status)) break;
+      if (res) console.error("Gemini error", res.status, "model:", attempts[i]);
+      if (i < attempts.length - 1) await new Promise((r) => setTimeout(r, 600));
+    }
 
+    if (!res) {
+      const timedOut = lastError && lastError.name === "AbortError";
+      return json(504, {
+        error: timedOut
+          ? "The AI took too long. You can try again or fill in manually."
+          : "Could not reach the AI. You can fill in manually.",
+      });
+    }
     if (res.status === 429) {
       return json(429, { error: "The AI is busy right now. Please try again in a minute, or fill in manually." });
     }
-        if (!res.ok) {
+    if (!res.ok) {
       let detail = "";
       try {
         const e = await res.json();
         detail = (e.error && e.error.message) || "";
       } catch (_) { /* no details */ }
-      console.error("Gemini error", res.status, detail);
+      console.error("Gemini final error", res.status, detail);
       return json(502, {
-        error: "The AI could not draft the claim (code " + res.status + "). You can fill it in manually.",
+        error: "The AI could not draft the claim (code " + res.status + "). Please try again, or fill in manually.",
         detail: detail.slice(0, 200),
       });
     }
@@ -176,8 +210,6 @@ exports.handler = async (event) => {
         ? "The AI took too long. You can try again or fill in manually."
         : "Could not reach the AI. You can fill in manually.",
     });
-  } finally {
-    clearTimeout(timer);
   }
 };
 
