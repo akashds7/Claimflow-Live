@@ -11,7 +11,7 @@ AI form-filling fails quietly: a confident wrong answer looks the same as a righ
 Every field carries one of four states, shown with an icon and words (never colour alone):
 - **Filled from your description**: the AI is confident; the exact words it relied on are quoted.
 - **Please check**: the AI was unsure; the user must confirm or edit.
-- **Not mentioned. Please fill in**: the AI left it empty instead of guessing.
+- **Not mentioned. Please fill in**: the AI left it empty instead of guessing. Shown with a soft red background, an icon and words, so colour is never the only signal.
 - **Edited / Confirmed by you**: the user has taken over.
 
 Submit stays disabled until every field is checked, and the user can skip the AI entirely ("Fill in manually").
