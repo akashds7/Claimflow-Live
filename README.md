@@ -4,6 +4,8 @@ A working AI-assisted motor insurance claim. The user describes an accident in t
 
 Part of my ClaimFlow case study. Designed and built by Akash Dharmaraj.
 
+**Live demo:** https://claimflow-live.netlify.app
+
 ## The design problem
 AI form-filling fails quietly: a confident wrong answer looks the same as a right one. People either trust everything or re-check everything.
 
