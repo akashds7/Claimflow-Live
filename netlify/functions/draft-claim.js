@@ -143,8 +143,17 @@ exports.handler = async (event) => {
     if (res.status === 429) {
       return json(429, { error: "The AI is busy right now. Please try again in a minute, or fill in manually." });
     }
-    if (!res.ok) {
-      return json(502, { error: "The AI could not draft the claim. You can fill it in manually." });
+        if (!res.ok) {
+      let detail = "";
+      try {
+        const e = await res.json();
+        detail = (e.error && e.error.message) || "";
+      } catch (_) { /* no details */ }
+      console.error("Gemini error", res.status, detail);
+      return json(502, {
+        error: "The AI could not draft the claim (code " + res.status + "). You can fill it in manually.",
+        detail: detail.slice(0, 200),
+      });
     }
 
     const data = await res.json();
