@@ -125,7 +125,9 @@ exports.handler = async (event) => {
 
   // Google's servers are sometimes busy (503). Retry once, then try a lighter backup model.
   const fallback = process.env.GEMINI_FALLBACK_MODEL || "gemini-flash-lite-latest";
-  const attempts = [model, model, fallback];
+  const attempts = [model, model, model, fallback];
+  const delays = [1000, 2000, 1000];
+  const startedAt = Date.now();
   const payload = JSON.stringify({
     contents: [{ parts: [{ text: buildPrompt(description, today) }] }],
     generationConfig: { responseMimeType: "application/json", temperature: 0 },
@@ -133,7 +135,7 @@ exports.handler = async (event) => {
 
   async function callModel(name) {
     const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 8000);
+    const timer = setTimeout(() => controller.abort(), 7000);
     try {
       return await fetch(
         `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(name)}:generateContent`,
@@ -170,7 +172,9 @@ exports.handler = async (event) => {
         continue;
       }
       if (res) console.error("Gemini error", res.status, "model:", attempts[i]);
-      if (i < attempts.length - 1) await new Promise((r) => setTimeout(r, 600));
+      // Stop early if we are close to the platform time limit.
+      if (Date.now() - startedAt > 20000) break;
+      if (i < attempts.length - 1) await new Promise((r) => setTimeout(r, delays[i] || 1000));
     }
 
     if (!res) {
